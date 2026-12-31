@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Language Learning App — CodeAlpha</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234C6EF5'/%3E%3Cpath d='M18 22h18M27 17v5c0 9-5 16-10 19M21 28c2 5 6 10 12 13M38 46l7-18 7 18M40.5 40h9' fill='none' stroke='%23FFFFFF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 8 6 6"></path>
+            <path d="m4 14 6-6 2-3"></path>
+            <path d="M2 5h12"></path>
+            <path d="M7 2h1"></path>
+            <path d="m22 22-5-10-5 10"></path>
+            <path d="M14 18h6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>LinguaStep</h1>
+          <p class="subtitle">Daily flashcards, pronunciation, categories, and practice quizzes</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="lang-select-wrap" for="languageSelect">
+          <span class="sr-only">Select Language</span>
+          <select id="languageSelect" class="input lang-select" aria-label="Select learning language">
+            <option value="spanish">🇪🇸 Spanish</option>
+            <option value="french">🇫🇷 French</option>
+            <option value="japanese">🇯🇵 Japanese</option>
+            <option value="german">🇩🇪 German</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-primary" id="openAddCardBtn">+ Add Card</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Toolbar: Tabs & Streak -->
+      <section class="toolbar" aria-label="App navigation">
+        <div class="tab-group" role="tablist" aria-label="Learning modes">
+          <button type="button" class="tab-pill active" role="tab" aria-selected="true" data-tab="dashboard">Dashboard</button>
+          <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="learn">Learn</button>
+          <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="quiz">Quiz</button>
+          <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="progress">Word Bank</button>
+        </div>
+
+        <div class="toolbar-meta">
+          <span class="stat-badge badge-streak" id="streakBadge">0 day streak</span>
+          <span class="stat-badge badge-daily" id="dailyGoalBadge">0 / 5 daily</span>
+        </div>
+      </section>
+
+      <!-- DASHBOARD VIEW (FRONT / HOME DESIGN) -->
+      <section id="dashboardView" class="view-section">
+        <!-- Hero Banner -->
+        <div class="hero-card">
+          <div class="hero-content">
+            <span class="hero-eyebrow" id="heroEyebrow">🇪🇸 Spanish • Active Course</span>
+            <h2 class="hero-title" id="heroTitle">Ready for your daily lesson?</h2>
+            <p class="hero-subtitle" id="heroSubtitle">Build fluency a few minutes a day with interactive flashcards, audio pronunciation, and quick practice quizzes.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-hero-primary" id="heroStartLessonBtn">Start Daily Lesson →</button>
+              <button type="button" class="btn btn-hero-ghost" id="heroStartQuizBtn">Take a Quiz</button>
+            </div>
+          </div>
+
+          <div class="hero-ring-wrap" aria-label="Overall course mastery">
+            <svg class="progress-ring" viewBox="0 0 120 120" width="124" height="124">
+              <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+              <circle class="ring-fill" id="heroRingFill" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="ring-center">
+              <strong id="heroRingPct">0%</strong>
+              <span>Mastered</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <div class="stats-grid">
+          <article class="stat-card kpi-card">
+            <div class="kpi-top">
+              <span class="stat-label">Words Mastered</span>
+              <span class="kpi-icon icon-indigo" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              </span>
+            </div>
+            <strong class="stat-value" id="dashMastered">0</strong>
+            <div class="progress-track kpi-track"><div class="progress-fill fill-indigo" id="dashMasteredFill"></div></div>
+            <p class="stat-foot" id="dashMasteredFoot">of 12 cards</p>
+          </article>
+
+          <article class="stat-card kpi-card">
+            <div class="kpi-top">
+              <span class="stat-label">Daily Goal</span>
+              <span class="kpi-icon icon-teal" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>
+              </span>
+            </div>
+            <strong class="stat-value" id="dashDaily">0 / 5</strong>
+            <div class="progress-track kpi-track"><div class="progress-fill fill-teal" id="dashDailyFill"></div></div>
+            <p class="stat-foot" id="dashDailyFoot">cards learned today</p>
+          </article>
+
+          <article class="stat-card kpi-card">
+            <div class="kpi-top">
+              <span class="stat-label">Current Streak</span>
+              <span class="kpi-icon icon-amber" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+              </span>
+            </div>
+            <strong class="stat-value" id="dashStreak">0 days</strong>
+            <div class="progress-track kpi-track"><div class="progress-fill fill-amber" id="dashStreakFill"></div></div>
+            <p class="stat-foot" id="dashStreakFoot">Keep learning daily!</p>
+          </article>
+
+          <article class="stat-card kpi-card">
+            <div class="kpi-top">
+              <span class="stat-label">Quiz Accuracy</span>
+              <span class="kpi-icon icon-violet" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </span>
+            </div>
+            <strong class="stat-value" id="dashAccuracy">—</strong>
+            <div class="progress-track kpi-track"><div class="progress-fill fill-violet" id="dashAccuracyFill"></div></div>
+            <p class="stat-foot" id="dashQuizzesFoot">0 quizzes taken</p>
+          </article>
+        </div>
+
+        <!-- Languages Switcher Grid -->
+        <section class="panel panel-soft-border" aria-label="Choose a language course">
+          <div class="panel-header compact-header">
+            <div>
+              <h2>Your Language Courses</h2>
+              <p class="panel-sub">Select any course to switch lessons, quizzes, and word bank</p>
+            </div>
+          </div>
+          <div class="lang-grid" id="dashLangGrid"></div>
+        </section>
+
+        <!-- Two-Column Dashboard Body -->
+        <div class="dash-two-col">
+          <section class="panel" aria-label="Lesson categories">
+            <div class="panel-header compact-header">
+              <div>
+                <h2>Lesson Categories</h2>
+                <p class="panel-sub" id="dashCatSubtitle">Jump directly into a topic in Spanish</p>
+              </div>
+            </div>
+            <div class="cat-card-grid" id="dashCategoryGrid"></div>
+          </section>
+
+          <div class="dash-side-stack">
+            <section class="panel spotlight-card" aria-label="Word of the day">
+              <div class="panel-header compact-header">
+                <div>
+                  <h2>Word Spotlight</h2>
+                  <p class="panel-sub">Quick phrase to remember today</p>
+                </div>
+                <button type="button" class="btn-audio btn-audio-sm" id="spotlightSpeakBtn" aria-label="Listen to spotlight word">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <span>Listen</span>
+                </button>
+              </div>
+              <p class="spotlight-term" id="spotlightTerm">Hola</p>
+              <p class="spotlight-pron" id="spotlightPron">/OH-lah/</p>
+              <div class="spotlight-answer" id="spotlightAnswer">
+                <strong id="spotlightTrans">Hello</strong>
+                <p id="spotlightExample">¡Hola! ¿Cómo estás?</p>
+              </div>
+            </section>
+
+            <section class="panel" aria-label="Recent quiz scores">
+              <div class="panel-header compact-header">
+                <div>
+                  <h2>Recent Quizzes</h2>
+                  <p class="panel-sub">Your latest practice test scores</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="dashQuizShortcutBtn">New Quiz</button>
+              </div>
+              <div id="dashRecentQuizzes" class="recent-quiz-list"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEARN VIEW (FLASHCARDS & DAILY LESSON) -->
+      <section id="learnView" class="view-section hidden">
+        <div class="category-bar" id="categoryFilterBar" role="group" aria-label="Lesson categories">
+          <button type="button" class="cat-pill active" data-category="All">All Categories</button>
+          <button type="button" class="cat-pill" data-category="Vocabulary">Vocabulary</button>
+          <button type="button" class="cat-pill" data-category="Phrases">Phrases</button>
+          <button type="button" class="cat-pill" data-category="Grammar">Grammar</button>
+          <button type="button" class="cat-pill" data-category="Travel">Travel &amp; Food</button>
+        </div>
+
+        <div class="lesson-meta-bar">
+          <span class="card-counter" id="cardCounter">Card 1 of 12</span>
+          <div class="lesson-progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="lessonProgressFill"></div>
+            </div>
+            <span class="lesson-progress-text" id="lessonProgressText">0% mastered</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="shuffleDeckBtn">Shuffle</button>
+        </div>
+
+        <div class="flashcard-stage">
+          <article class="flashcard" id="flashcard" aria-live="polite">
+            <div class="flashcard-inner" id="flashcardInner">
+              <!-- Front -->
+              <div class="card-face card-front">
+                <div class="card-top">
+                  <span class="chip chip-category" id="cardCategoryFront">Vocabulary</span>
+                  <span class="chip chip-status" id="cardStatusFront">New</span>
+                </div>
+
+                <div class="card-body">
+                  <p class="card-term" id="cardTerm">Hola</p>
+                  <p class="card-pronunciation" id="cardPronunciation">/OH-lah/</p>
+                  <button type="button" class="btn-audio" id="speakFrontBtn" aria-label="Listen to pronunciation">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <span>Listen</span>
+                  </button>
+                </div>
+
+                <p class="card-hint">Click card or press Space to reveal translation</p>
+              </div>
+
+              <!-- Back -->
+              <div class="card-face card-back">
+                <div class="card-top">
+                  <span class="chip chip-category" id="cardCategoryBack">Vocabulary</span>
+                  <button type="button" class="btn-audio btn-audio-sm" id="speakBackBtn" aria-label="Listen again">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <span>Listen</span>
+                  </button>
+                </div>
+
+                <div class="card-body">
+                  <p class="card-translation" id="cardTranslation">Hello</p>
+                  <div class="example-box">
+                    <p class="example-target" id="cardExampleTarget">¡Hola! ¿Cómo estás?</p>
+                    <p class="example-english" id="cardExampleEnglish">Hello! How are you?</p>
+                  </div>
+                </div>
+
+                <p class="card-hint">Tip: Mark whether you knew this card to track mastery</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="learn-controls">
+          <div class="nav-controls">
+            <button type="button" class="btn btn-secondary" id="prevCardBtn">← Previous</button>
+            <button type="button" class="btn btn-primary" id="flipCardBtn">Show Answer</button>
+            <button type="button" class="btn btn-secondary" id="nextCardBtn">Next →</button>
+          </div>
+          <div class="mastery-controls">
+            <button type="button" class="btn btn-warn-ghost" id="markPracticeBtn">Needs Practice</button>
+            <button type="button" class="btn btn-success" id="markMasteredBtn">✓ Mark Learned</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUIZ VIEW -->
+      <section id="quizView" class="view-section hidden">
+        <!-- Quiz Setup -->
+        <div class="panel quiz-panel" id="quizSetupPanel">
+          <div class="quiz-setup-header">
+            <h2>Practice Quiz</h2>
+            <p class="panel-sub">Test your knowledge of <strong id="quizLangName">Spanish</strong> words, phrases, and grammar.</p>
+          </div>
+
+          <div class="quiz-options-grid">
+            <div class="form-group">
+              <label for="quizCategorySelect">Category</label>
+              <select id="quizCategorySelect" class="input">
+                <option value="All">All Categories</option>
+                <option value="Vocabulary">Vocabulary</option>
+                <option value="Phrases">Phrases</option>
+                <option value="Grammar">Grammar</option>
+                <option value="Travel">Travel &amp; Food</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="quizLengthSelect">Questions</label>
+              <select id="quizLengthSelect" class="input">
+                <option value="5">5 Questions</option>
+                <option value="8" selected>8 Questions</option>
+                <option value="10">10 Questions</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="quizModeSelect">Question Mode</label>
+              <select id="quizModeSelect" class="input">
+                <option value="mixed" selected>Mixed</option>
+                <option value="toEnglish">Target → English</option>
+                <option value="toTarget">English → Target</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-lg" id="startQuizBtn">Start Quiz</button>
+          <p class="field-error hidden" id="quizSetupError">Add at least 4 cards in this category to start a quiz.</p>
+        </div>
+
+        <!-- Active Quiz -->
+        <div class="panel quiz-panel hidden" id="quizActivePanel">
+          <div class="quiz-top-row">
+            <span class="chip chip-category" id="quizQuestionCounter">Question 1 of 8</span>
+            <span class="quiz-score-pill" id="quizLiveScore">Score: 0</span>
+          </div>
+          <div class="progress-track quiz-track">
+            <div class="progress-fill" id="quizProgressFill"></div>
+          </div>
+
+          <div class="quiz-prompt-box">
+            <p class="quiz-direction" id="quizDirectionLabel">Translate this phrase</p>
+            <h2 class="quiz-question-text" id="quizQuestionText">Hola</h2>
+            <p class="quiz-pronunciation" id="quizPronunciation">/OH-lah/</p>
+            <button type="button" class="btn-audio btn-audio-sm" id="quizSpeakBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              <span>Listen</span>
+            </button>
+          </div>
+
+          <div class="quiz-choices" id="quizChoices"></div>
+          <p class="quiz-feedback hidden" id="quizFeedback"></p>
+
+          <div class="quiz-footer">
+            <button type="button" class="btn btn-ghost btn-sm" id="quitQuizBtn">Quit Quiz</button>
+            <button type="button" class="btn btn-primary hidden" id="nextQuestionBtn">Next Question →</button>
+          </div>
+        </div>
+
+        <!-- Quiz Results -->
+        <div class="panel quiz-panel hidden" id="quizResultPanel">
+          <div class="result-hero">
+            <div class="result-score-circle" id="resultScoreCircle">88%</div>
+            <h2 id="resultHeadline">Great job!</h2>
+            <p class="panel-sub" id="resultSummary">You answered 7 out of 8 questions correctly.</p>
+          </div>
+
+          <div class="review-section hidden" id="missedWordsSection">
+            <h3>Review Missed Items</h3>
+            <div class="missed-list" id="missedWordsList"></div>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" class="btn btn-secondary" id="backToLearnBtn">Practice Flashcards</button>
+            <button type="button" class="btn btn-primary" id="retakeQuizBtn">Retake Quiz</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROGRESS & WORD BANK VIEW -->
+      <section id="progressView" class="view-section hidden">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">Words Mastered</span>
+            <strong class="stat-value" id="statMastered">0</strong>
+            <p class="stat-foot" id="statTotalCards">of 0 cards</p>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Daily Lesson Goal</span>
+            <strong class="stat-value" id="statDaily">0 / 5</strong>
+            <p class="stat-foot" id="statDailyFoot">cards learned today</p>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Quizzes Taken</span>
+            <strong class="stat-value" id="statQuizzes">0</strong>
+            <p class="stat-foot" id="statAvgScore">Avg score: —</p>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Best Quiz Score</span>
+            <strong class="stat-value" id="statBestScore">—</strong>
+            <p class="stat-foot" id="statStreakFoot">0 day streak</p>
+          </article>
+        </div>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Category Mastery</h2>
+              <p class="panel-sub" id="categoryProgressSub">Your progress in Spanish across categories</p>
+            </div>
+          </div>
+          <div id="categoryProgressList" class="breakdown-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Word Bank</h2>
+              <p class="panel-sub" id="wordBankCount">0 cards</p>
+            </div>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="resetProgressBtn">Reset Progress</button>
+          </div>
+
+          <div class="filter-bar">
+            <input type="search" id="wordSearchInput" class="input search-input" placeholder="Search words, translations, or examples..." />
+            <select id="wordStatusFilter" class="input select-input" aria-label="Filter by mastery status">
+              <option value="All">All Status</option>
+              <option value="mastered">Mastered</option>
+              <option value="practice">Needs Practice</option>
+              <option value="new">New</option>
+            </select>
+          </div>
+
+          <div id="wordBankList" class="word-bank-list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Custom Card Modal -->
+  <div class="modal-backdrop hidden" id="addCardModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="addCardModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="addCardModalTitle">Add Custom Flashcard</h2>
+        <button type="button" class="icon-close" id="closeAddCardBtn" aria-label="Close modal">×</button>
+      </div>
+      <form id="addCardForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newCardLang">Language</label>
+            <select id="newCardLang">
+              <option value="spanish">Spanish</option>
+              <option value="french">French</option>
+              <option value="japanese">Japanese</option>
+              <option value="german">German</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newCardCategory">Category</label>
+            <select id="newCardCategory">
+              <option value="Vocabulary">Vocabulary</option>
+              <option value="Phrases">Phrases</option>
+              <option value="Grammar">Grammar</option>
+              <option value="Travel">Travel &amp; Food</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newCardTerm">Word / Phrase / Sentence <span class="required">*</span></label>
+          <input type="text" id="newCardTerm" placeholder="e.g., Gracias" maxlength="80" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newCardTranslation">Translation <span class="required">*</span></label>
+            <input type="text" id="newCardTranslation" placeholder="e.g., Thank you" maxlength="80" required />
+          </div>
+          <div class="form-group">
+            <label for="newCardPronunciation">Pronunciation (optional)</label>
+            <input type="text" id="newCardPronunciation" placeholder="e.g., /GRAH-syahs/" maxlength="80" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newCardExample">Example Sentence (optional)</label>
+          <input type="text" id="newCardExample" placeholder="e.g., Muchas gracias por tu ayuda." maxlength="140" />
+        </div>
+        <div class="form-group">
+          <label for="newCardExampleEn">Example Translation (optional)</label>
+          <input type="text" id="newCardExampleEn" placeholder="e.g., Thank you very much for your help." maxlength="140" />
+        </div>
+
+        <p class="field-error hidden" id="addCardError">Please enter both the word/phrase and its translation.</p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelAddCardBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirmModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirm Action</h2>
+        <button type="button" class="icon-close" id="closeConfirmBtn" aria-label="Close confirmation">×</button>
+      </div>
+      <p class="confirm-body" id="confirmMessage"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelConfirmBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="executeConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
